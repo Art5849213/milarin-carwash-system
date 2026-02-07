@@ -66,6 +66,12 @@
             margin: 0 auto;
         }
 
+        @media (min-width: 769px) {
+            .sections-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
         .section {
             background: rgba(30, 41, 59, 0.8);
             border-radius: 20px;
@@ -234,9 +240,44 @@
             font-size: 16px;
         }
 
-        @media (max-width: 1200px) {
+        /* Большие экраны (1920px+) - Full HD и выше */
+        @media (min-width: 1920px) {
+            .logo {
+                font-size: 80px;
+            }
+
+            .subtitle {
+                font-size: 36px;
+            }
+
+            .section-header {
+                font-size: 48px;
+            }
+
+            .queue-number {
+                font-size: 60px;
+            }
+
+            .car-number {
+                font-size: 48px;
+            }
+        }
+
+        /* Средние экраны (1024-1919px) - Стандартные мониторы */
+        @media (min-width: 1024px) and (max-width: 1919px) {
+            .logo {
+                font-size: 64px;
+            }
+
+            .subtitle {
+                font-size: 28px;
+            }
+        }
+
+        /* Планшеты (768-1023px) - iPad и аналоги */
+        @media (min-width: 768px) and (max-width: 1023px) {
             .sections-container {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
             }
 
             .logo {
@@ -246,9 +287,37 @@
             .subtitle {
                 font-size: 22px;
             }
+
+            .section-header {
+                font-size: 32px;
+            }
         }
 
-        @media (max-width: 640px) {
+        /* Мобильные устройства (до 767px) */
+        @media (max-width: 767px) {
+            .sections-container {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 40px;
+            }
+
+            .subtitle {
+                font-size: 20px;
+            }
+
+            .section-header {
+                font-size: 28px;
+            }
+
+            .item-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Маленькие мобильные (до 480px) */
+        @media (max-width: 480px) {
             .logo {
                 font-size: 32px;
                 letter-spacing: 3px;
@@ -340,24 +409,46 @@
         const washQuery = query(
             collection(db, 'bookings'),
             where('type', '==', 'wash'),
-            where('status', 'in', ['waiting', 'processing']),
             orderBy('datetime', 'asc')
         );
 
         onSnapshot(washQuery, (snapshot) => {
-            renderQueue('washQueue', snapshot.docs);
+            const filteredDocs = snapshot.docs
+                .filter(doc => {
+                    const status = doc.data().status;
+                    return status === 'waiting' || status === 'processing';
+                })
+                .sort((a, b) => {
+                    const aData = a.data();
+                    const bData = b.data();
+                    if (aData.status === 'processing' && bData.status !== 'processing') return -1;
+                    if (aData.status !== 'processing' && bData.status === 'processing') return 1;
+                    return new Date(aData.datetime) - new Date(bData.datetime);
+                });
+            renderQueue('washQueue', filteredDocs);
         });
 
         // Загрузка ремонта
         const repairQuery = query(
             collection(db, 'bookings'),
             where('type', '==', 'repair'),
-            where('status', 'in', ['waiting', 'processing']),
             orderBy('datetime', 'asc')
         );
 
         onSnapshot(repairQuery, (snapshot) => {
-            renderQueue('repairQueue', snapshot.docs);
+            const filteredDocs = snapshot.docs
+                .filter(doc => {
+                    const status = doc.data().status;
+                    return status === 'waiting' || status === 'processing';
+                })
+                .sort((a, b) => {
+                    const aData = a.data();
+                    const bData = b.data();
+                    if (aData.status === 'processing' && bData.status !== 'processing') return -1;
+                    if (aData.status !== 'processing' && bData.status === 'processing') return 1;
+                    return new Date(aData.datetime) - new Date(bData.datetime);
+                });
+            renderQueue('repairQueue', filteredDocs);
         });
 
         function renderQueue(containerId, docs) {
