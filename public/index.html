@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Запись на обслуживание - МИЛАРИН</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 16px;
+            border: 2px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: 800;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .form-card {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 40px;
+            border-radius: 16px;
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: #f59e0b;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            color: #f1f5f9;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .type-option {
+            padding: 24px;
+            border: 3px solid rgba(148, 163, 184, 0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .type-option:hover {
+            border-color: #38bdf8;
+            transform: translateY(-4px);
+        }
+
+        .type-option.selected {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.2);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .type-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .type-label {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            background: #38bdf8;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4);
+        }
+
+        .submit-btn:hover {
+            background: #0ea5e9;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(56, 189, 248, 0.6);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+            opacity: 0.6;
+            box-shadow: none;
+        }
+
+        .success-message {
+            display: none;
+            background: rgba(16, 185, 129, 0.2);
+            border: 2px solid #10b981;
+            color: #10b981;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-message {
+            color: #f59e0b;
+            font-size: 14px;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .form-group.error .form-input,
+        .form-group.error .form-select {
+            border-color: #f59e0b;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            .form-card {
+                padding: 24px;
+            }
+
+            .logo {
+                font-size: 32px;
+            }
+
+            .type-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🚗 МИЛАРИН</div>
+            <div class="subtitle">Запись на мойку и ремонт</div>
+            <button onclick="logout()" style="margin-top:15px;padding:8px 16px;background:rgba(239,68,68,0.2);border:2px solid #ef4444;color:#ef4444;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;">🚪 Выйти</button>
+        </div>
+
+        <div class="form-card">
+            <div class="success-message" id="successMessage">
+                ✓ Запись успешно создана! Ожидайте своей очереди.
+            </div>
+
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label class="form-label required">Тип обслуживания</label>
+                    <div class="type-selector">
+                        <div class="type-option" data-type="wash">
+                            <div class="type-icon">🧼</div>
+                            <div class="type-label">Мойка</div>
+                        </div>
+                        <div class="type-option" data-type="repair">
+                            <div class="type-icon">🔧</div>
+                            <div class="type-label">Ремонт</div>
+                        </div>
+                    </div>
+                    <span class="error-message">Выберите тип обслуживания</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="carNumber">Гос. номер</label>
+                    <input type="text" id="carNumber" class="form-input" placeholder="А123БВ 178" required>
+                    <span class="error-message">Введите гос. номер</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="datetime">Дата и время</label>
+                    <input type="datetime-local" id="datetime" class="form-input" required>
+                    <span class="error-message">Выберите дату и время</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="driverName">ФИО водителя</label>
+                    <input type="text" id="driverName" class="form-input" placeholder="Иванов Иван Иванович" required>
+                    <span class="error-message">Введите ФИО</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="phone">Телефон</label>
+                    <input type="tel" id="phone" class="form-input" placeholder="+7 (999) 123-45-67" required>
+                    <span class="error-message">Введите телефон</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="carModel">Марка и модель авто</label>
+                    <input type="text" id="carModel" class="form-input" placeholder="КамАЗ 65115">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="notes">Примечания</label>
+                    <textarea id="notes" class="form-textarea" placeholder="Дополнительная информация (необязательно)"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    📝 Записаться
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        // Парольная защита
+        const DRIVER_PASSWORD = 'milarin2026';
+        
+        function checkPassword() {
+            const savedPassword = localStorage.getItem('driverPassword');
+            if (savedPassword === DRIVER_PASSWORD) {
+                return true;
+            }
+            
+            const password = prompt('🔒 Введите пароль для доступа к форме записи:');
+            if (password === DRIVER_PASSWORD) {
+                localStorage.setItem('driverPassword', password);
+                return true;
+            } else {
+                alert('❌ Неверный пароль! Доступ запрещен.');
+                document.body.innerHTML = '<div style="text-align:center;padding:50px;color:#f1f5f9;"><h1>🔒 Доступ запрещен</h1><p>Обратитесь к администратору для получения пароля.</p></div>';
+                return false;
+            }
+        }
+        
+        if (!checkPassword()) {
+            throw new Error('Access denied');
+        }
+
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2PRuqeBF2SCYovoJTG4v-M1QHtGCGDrQ",
+            authDomain: "car-wash-85f55.firebaseapp.com",
+            projectId: "car-wash-85f55",
+            storageBucket: "car-wash-85f55.firebasestorage.app",
+            messagingSenderId: "662160038256",
+            appId: "1:662160038256:web:381fd8ce3a746228b4d7b5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let selectedType = null;
+
+        // Выбор типа обслуживания
+        document.querySelectorAll('.type-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.type-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedType = this.dataset.type;
+                
+                const typeGroup = this.closest('.form-group');
+                typeGroup.classList.remove('error');
+            });
+        });
+
+        // Установка минимальной даты (сейчас)
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('datetime').min = now.toISOString().slice(0, 16);
+
+        // Маска телефона
+        const phoneInput = document.getElementById('phone');
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            
+            if (value.length > 0) {
+                if (value[0] === '8') value = '7' + value.slice(1);
+                if (value[0] !== '7') value = '7' + value;
+            }
+            
+            let formatted = '+7';
+            if (value.length > 1) {
+                formatted += ' (' + value.substring(1, 4);
+            }
+            if (value.length >= 5) {
+                formatted += ') ' + value.substring(4, 7);
+            }
+            if (value.length >= 8) {
+                formatted += '-' + value.substring(7, 9);
+            }
+            if (value.length >= 10) {
+                formatted += '-' + value.substring(9, 11);
+            }
+            
+            e.target.value = formatted;
+        });
+
+        // Отправка формы
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Валидация
+            let isValid = true;
+            
+            // Проверка типа
+            const typeGroup = document.querySelector('.type-selector').closest('.form-group');
+            if (!selectedType) {
+                typeGroup.classList.add('error');
+                isValid = false;
+            } else {
+                typeGroup.classList.remove('error');
+            }
+            
+            // Проверка обязательных полей
+            const requiredFields = ['carNumber', 'datetime', 'driverName', 'phone'];
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                const group = field.closest('.form-group');
+                
+                if (!field.value.trim()) {
+                    group.classList.add('error');
+                    isValid = false;
+                } else {
+                    group.classList.remove('error');
+                }
+            });
+            
+            if (!isValid) return;
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            try {
+                const bookingData = {
+                    type: selectedType,
+                    carNumber: document.getElementById('carNumber').value.trim(),
+                    datetime: document.getElementById('datetime').value,
+                    driverName: document.getElementById('driverName').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    carModel: document.getElementById('carModel').value.trim() || '',
+                    notes: document.getElementById('notes').value.trim() || '',
+                    status: 'waiting',
+                    createdAt: new Date().toISOString()
+                };
+
+                await addDoc(collection(db, 'bookings'), bookingData);
+
+                // Показать сообщение об успехе
+                document.getElementById('successMessage').classList.add('show');
+                
+                // Очистить форму
+                document.getElementById('bookingForm').reset();
+                document.querySelectorAll('.type-option').forEach(opt => opt.classList.remove('selected'));
+                selectedType = null;
+
+                // Скрыть сообщение через 5 секунд
+                setTimeout(() => {
+                    document.getElementById('successMessage').classList.remove('show');
+                }, 5000);
+
+            } catch (error) {
+                alert('Ошибка при создании записи: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '📝 Записаться';
+            }
+        });
+
+        // Функция выхода
+        window.logout = function() {
+            if (confirm('Выйти из системы?')) {
+                localStorage.removeItem('driverPassword');
+                location.reload();
+            }
+        };
+    </script>
+</body>
+</html>
+

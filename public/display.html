@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Экран очереди - МИЛАРИН</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            padding: 20px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 20px;
+            border: 3px solid rgba(56, 189, 248, 0.4);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            font-size: 64px;
+            font-weight: 900;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 30px rgba(56, 189, 248, 0.6);
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 4px 30px rgba(56, 189, 248, 0.6); }
+            50% { text-shadow: 0 4px 50px rgba(56, 189, 248, 0.9); }
+        }
+
+        .subtitle {
+            font-size: 28px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .current-time {
+            font-size: 20px;
+            color: #94a3b8;
+            margin-top: 10px;
+        }
+
+        .sections-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            border: 3px solid;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .section.wash {
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        .section.repair {
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        .section-header {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 25px;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .section.wash .section-header {
+            color: #38bdf8;
+        }
+
+        .section.repair .section-header {
+            color: #f59e0b;
+        }
+
+        .queue-item {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            transition: all 0.3s;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .queue-item.processing {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.15);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 50px rgba(59, 130, 246, 0.7); }
+        }
+
+        .queue-number {
+            font-size: 48px;
+            font-weight: 900;
+            color: #38bdf8;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .queue-item.processing .queue-number {
+            color: #3b82f6;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .car-number {
+            font-size: 40px;
+            font-weight: 800;
+            color: #f1f5f9;
+            text-align: center;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+        }
+
+        .item-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-field {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .status-waiting {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 2px solid #fbbf24;
+        }
+
+        .status-processing {
+            background: rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+            border: 2px solid #3b82f6;
+            animation: statusPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .empty-queue {
+            text-align: center;
+            padding: 50px 20px;
+            color: #64748b;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        @media (max-width: 1200px) {
+            .sections-container {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 48px;
+            }
+
+            .subtitle {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .logo {
+                font-size: 32px;
+                letter-spacing: 3px;
+            }
+
+            .subtitle {
+                font-size: 18px;
+            }
+
+            .section-header {
+                font-size: 28px;
+            }
+
+            .queue-number {
+                font-size: 36px;
+            }
+
+            .car-number {
+                font-size: 32px;
+            }
+
+            .item-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🚗 МИЛАРИН</div>
+        <div class="subtitle">Электронная очередь на обслуживание</div>
+        <div class="current-time" id="currentTime"></div>
+    </div>
+
+    <div class="sections-container">
+        <div class="section wash">
+            <div class="section-header">
+                🧼 МОЙКА
+            </div>
+            <div id="washQueue"></div>
+        </div>
+
+        <div class="section repair">
+            <div class="section-header">
+                🔧 РЕМОНТ
+            </div>
+            <div id="repairQueue"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        🕐 Обновление в реальном времени
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, query, where, onSnapshot, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2PRuqeBF2SCYovoJTG4v-M1QHtGCGDrQ",
+            authDomain: "car-wash-85f55.firebaseapp.com",
+            projectId: "car-wash-85f55",
+            storageBucket: "car-wash-85f55.firebasestorage.app",
+            messagingSenderId: "662160038256",
+            appId: "1:662160038256:web:381fd8ce3a746228b4d7b5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Обновление времени
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('ru-RU', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Загрузка мойки
+        const washQuery = query(
+            collection(db, 'bookings'),
+            where('type', '==', 'wash'),
+            where('status', 'in', ['waiting', 'processing']),
+            orderBy('datetime', 'asc')
+        );
+
+        onSnapshot(washQuery, (snapshot) => {
+            renderQueue('washQueue', snapshot.docs);
+        });
+
+        // Загрузка ремонта
+        const repairQuery = query(
+            collection(db, 'bookings'),
+            where('type', '==', 'repair'),
+            where('status', 'in', ['waiting', 'processing']),
+            orderBy('datetime', 'asc')
+        );
+
+        onSnapshot(repairQuery, (snapshot) => {
+            renderQueue('repairQueue', snapshot.docs);
+        });
+
+        function renderQueue(containerId, docs) {
+            const container = document.getElementById(containerId);
+            
+            if (docs.length === 0) {
+                container.innerHTML = '<div class="empty-queue">📭 Очередь пуста</div>';
+                return;
+            }
+
+            const bookings = docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+
+            container.innerHTML = bookings.map((booking, index) => `
+                <div class="queue-item ${booking.status === 'processing' ? 'processing' : ''}">
+                    <div class="queue-number">
+                        ${booking.status === 'processing' ? '▶️ СЕЙЧАС' : `№ ${index + 1}`}
+                    </div>
+                    <div class="car-number">${booking.carNumber}</div>
+                    <div class="item-info">
+                        <div class="info-field">
+                            <div class="info-label">Время</div>
+                            <div class="info-value">${formatTime(booking.datetime)}</div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">Водитель</div>
+                            <div class="info-value">${booking.driverName}</div>
+                        </div>
+                        ${booking.carModel ? `
+                        <div class="info-field" style="grid-column: 1 / -1;">
+                            <div class="info-label">Автомобиль</div>
+                            <div class="info-value">${booking.carModel}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="status-badge status-${booking.status}">
+                        ${booking.status === 'waiting' ? '⏳ ОЖИДАЕТ' : '🔄 В РАБОТЕ'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatTime(datetime) {
+            const date = new Date(datetime);
+            return date.toLocaleTimeString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
